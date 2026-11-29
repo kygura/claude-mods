@@ -8,11 +8,11 @@ const TIMEOUT_MS = 4000
 
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
-    await $.command.register({ name: 'think-first', description: 'Toggle injecting think-first rules into decision prompts' })
+    await $.command.register({ name: 'think-first-toggle', description: 'Toggle injecting think-first rules into decision prompts' })
     return next(e)
   })
 
-  on('command.run', { command: 'think-first' }, async $ => {
+  on('command.run', { command: 'think-first-toggle' }, async $ => {
     const enabled = (await $.store.get(KEY)) === false
     await $.store.set(KEY, enabled)
     return { text: `think-first ${enabled ? 'on' : 'off'}` }

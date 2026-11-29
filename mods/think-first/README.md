@@ -12,7 +12,7 @@ Each prompt you send goes through two steps:
 ## Controls
 
 - Put `just do it` anywhere in a prompt to skip the rules for that task. Claude gets a short note telling it to proceed directly. The phrase is also found in context another mod attached, so it still works after prompt-sharpen rewrites your text.
-- `/think-first` turns the mod on or off. The setting is kept across sessions.
+- `/think-first-toggle` turns the mod on or off. The setting is kept across sessions. (`/think-first` is taken by the think-first skill itself.)
 - Slash commands, hidden prompts and prompts that did not come from you (notifications, peers, other mods) are never touched.
 
 Install: `/plugin install think-first --marketplace kygura/claude-mods`
