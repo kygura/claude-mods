@@ -47,6 +47,12 @@
       "version": "0.1.0"
     },
     {
+      "name": "think-first",
+      "source": "./mods/think-first",
+      "description": "Adds think-first rules to prompts that involve a real decision, so Claude asks for your take and leaves the call to you",
+      "version": "0.1.0"
+    },
+    {
       "name": "usage-bars",
       "source": "./mods/usage-bars",
       "description": "Plan usage bars above the prompt: 5-hour session, weekly, per-model weekly (Fable), reset countdowns and extra usage",
