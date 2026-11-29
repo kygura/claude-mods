@@ -1,0 +1,7 @@
+{
+  "name": "think-first",
+  "version": "0.1.0",
+  "description": "Adds think-first rules to prompts that involve a real decision, so Claude asks for your take and leaves the call to you",
+  "author": { "name": "kygura" },
+  "license": "MIT"
+}
