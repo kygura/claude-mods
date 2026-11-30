@@ -49,8 +49,8 @@
     {
       "name": "think-first",
       "source": "./mods/think-first",
-      "description": "Adds think-first rules to prompts that involve a real decision, so Claude asks for your take and leaves the call to you",
-      "version": "0.1.0"
+      "description": "Attaches think-first rules to every prompt; Claude judges each message itself and keeps you in the reasoning on real decisions",
+      "version": "0.2.0"
     },
     {
       "name": "usage-bars",

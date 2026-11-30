@@ -10,7 +10,7 @@ Mods for [Claude Code](https://code.claude.com/docs/en/plugins/mods/overview), p
 | [prompt-sharpen](mods/prompt-sharpen) | Rewrites each prompt you send to be more explicit before Claude reads it |
 | [strict-prose](mods/strict-prose) | Enforces plain house writing rules on every file, commit, post and copy reply: no em dashes, hype words, emoji or stock AI phrasing |
 | [surface](mods/surface) | Holds edits and commits until Claude can state their consequences, and makes it ask you when it can't. Also ships as a plain settings hook and a skill |
-| [think-first](mods/think-first) | Adds think-first rules to prompts that involve a real decision: a keyword check settles clear cases, Haiku judges the rest. `just do it` skips them |
+| [think-first](mods/think-first) | Attaches think-first rules to every prompt. Claude judges each message itself (decision, idea, learning or fact) and keeps you in the reasoning. `just do it` skips them |
 | [subagent-model](mods/subagent-model) | Shows the model and effort level of the session and each running subagent, nested, below the prompt bar |
 | [usage-bars](mods/usage-bars) | Plan usage bars above the prompt: 5-hour session, weekly, per-model weekly, reset countdowns and extra usage |
 

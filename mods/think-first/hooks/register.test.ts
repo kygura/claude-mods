@@ -3,48 +3,52 @@ import type { PromptSubmitInput } from 'claude-code'
 import { BYPASS_NOTE, RULES } from './rules'
 
 // The facts the engine would set on a typed prompt.
-const typed = (text: string, context?: string[]) =>
-  ({ text, context, wait: false, origin: { kind: 'composer' } }) as unknown as PromptSubmitInput
+const typed = (text: string, context?: string[], kind = 'composer') =>
+  ({ text, context, wait: false, origin: { kind } }) as unknown as PromptSubmitInput
 
 // Each hook here stands for the engine beneath the mod.
-function engine(on: any, haiku: string | null) {
+function engine(on: any, enabled?: boolean) {
   const calls = { model: 0 }
-  on('store.get', () => ({ value: undefined }))
+  on('store.get', () => ({ value: enabled }))
   on('model.complete', () => {
     calls.model++
-    return haiku === null
-      ? { value: { isAnswered: false, reason: 'aborted', usage: {} } }
-      : { value: { isAnswered: true, text: haiku, usage: {} } }
+    return { value: { isAnswered: true, text: 'YES', usage: {} } }
   })
   on('prompt.submit', (_: unknown, e: PromptSubmitInput) => ({ text: e.text, context: e.context }))
   return calls
 }
 
-test('a clear decision prompt gets the rules, no model call', async ($, on) => {
-  const calls = engine(on, 'NO')
-  const r = await $.prompt.submit(typed('Should we refactor the auth module or rewrite it from scratch?'))
-  expect(r.context).toContain(RULES)
+test('every typed prompt gets the rules, with no model call', async ($, on) => {
+  const calls = engine(on)
+  for (const text of ['yes', 'rename getUser to fetchUser', 'Is free will compatible with determinism?']) {
+    const r = await $.prompt.submit(typed(text))
+    expect(r.context).toContain(RULES)
+    expect(r.text).toBe(text)
+  }
   expect(calls.model).toBe(0)
 })
 
 test('just do it attaches the bypass note instead', async ($, on) => {
-  const calls = engine(on, 'YES')
+  engine(on)
   const r = await $.prompt.submit(typed('Should we refactor the auth module? just do it'))
   expect(r.context).toContain(BYPASS_NOTE)
   expect(r.context ?? []).not.toContain(RULES)
-  expect(calls.model).toBe(0)
 })
 
-test('an ambiguous prompt follows the classifier', async ($, on) => {
-  const calls = engine(on, 'YES')
-  const r = await $.prompt.submit(typed('add a retry to the webhook handler'))
-  expect(r.context).toContain(RULES)
-  expect(calls.model).toBe(1)
+test('existing context is kept', async ($, on) => {
+  engine(on)
+  const r = await $.prompt.submit(typed('add a retry to the webhook handler', ['from another mod']))
+  expect(r.context).toEqual(['from another mod', RULES])
 })
 
-test('a failed classifier call injects nothing', async ($, on) => {
-  engine(on, null)
-  const r = await $.prompt.submit(typed('add a retry to the webhook handler'))
+test('toggled off attaches nothing', async ($, on) => {
+  engine(on, false)
+  const r = await $.prompt.submit(typed('Should we refactor the auth module?'))
   expect(r.context ?? []).not.toContain(RULES)
-  expect(r.text).toBe('add a retry to the webhook handler')
+})
+
+test('prompts that did not come from the user are left alone', async ($, on) => {
+  engine(on)
+  const r = await $.prompt.submit(typed('task finished', undefined, 'notification'))
+  expect(r.context ?? []).not.toContain(RULES)
 })
