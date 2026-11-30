@@ -1,13 +1,10 @@
 # think-first
 
-Adds think-first rules to prompts that involve a real decision. With the rules attached, Claude asks for your take first, restates the problem, gives 2-3 options with tradeoffs instead of a verdict, states its confidence, and stops before anything hard to undo. The rules go in as hidden context: your prompt is not changed.
+Attaches the think-first rules to every prompt you type. Claude reads each message, decides for itself which kind it is, and acts on that. For a decision it asks your take first, restates the problem, gives 2-3 options with tradeoffs instead of a verdict, states its confidence, and stops before anything hard to undo. For an idea you share it builds on your framing. For a learning question it asks what you already know first. For a plain fact or mechanical task it just answers. The rules go in as hidden context: your prompt is not changed.
 
 ## How it decides
 
-Each prompt you send goes through two steps:
-
-1. A local keyword check settles clear cases with no model call. Two or more decision signals (design, tradeoff, should we, why does, migration, deploy, trade, and so on) attach the rules. A mechanical prompt with no decision signal (rename, run, format, fix typo, "yes", "sounds good") skips them. Prompts under 4 words skip them.
-2. Anything else goes to Haiku at low effort with a one-word YES or NO question, limited to 4 seconds. YES attaches the rules. NO, a timeout or an error attaches nothing, and the prompt is never held up longer than that.
+The mod itself decides nothing. It makes no keyword check and no model call. The model that answers your prompt has the full conversation, so it reads the rules and makes the call. The cost is the rules' tokens on every prompt.
 
 ## Controls
 
