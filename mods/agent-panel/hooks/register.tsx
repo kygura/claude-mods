@@ -43,6 +43,11 @@ const SHORT_NAME: Record<string, string> = {
   'Messages': 'messages',
 }
 export const shortName = (name: string) => SHORT_NAME[name] ?? name.split(' ')[0]!.toLowerCase()
+/** Short names, except where two would read the same: those keep their full name, lowercased. */
+export const legendNames = (names: string[]) => {
+  const short = names.map(shortName)
+  return names.map((n, i) => (short.filter(s => s === short[i]).length > 1 ? n.toLowerCase() : short[i]!))
+}
 
 export const tokens = (n: number) =>
   n >= 1_000_000 ? `${(n / 1_000_000).toFixed(1)}M` : n >= 1000 ? `${Math.round(n / 1000)}k` : `${n}`
@@ -346,10 +351,11 @@ export const register: Register = on => {
     const rows = ordered(all)
 
     const headline = ` ${ctx.percent}% ${tokens(ctx.tokens)}/${tokens(ctx.window)}`
-    const barWidth = Math.max(10, Math.min(60, width - 4 - headline.length - 1))
+    const barWidth = Math.max(10, Math.min(40, width - 4 - headline.length - 2))
     const usedCells = Math.min(barWidth, ctx.tokens > 0 ? Math.max(1, Math.round((ctx.percent / 100) * barWidth)) : 0)
     const parts = splitBar(ctx.slices, usedCells)
     const drawn = parts.reduce((n, p) => n + p.cells, 0)
+    const names = legendNames(parts.map(p => p.name))
 
     const totalOut = Object.values(all).reduce((n, r) => n + r.outputTokens, 0)
     const figures = [
@@ -368,14 +374,20 @@ export const register: Register = on => {
       <Box flexDirection="column">
         {others}
         <Box flexDirection="column" borderStyle="round" borderColor="#4b5563" paddingX={1}>
-          <Box>
-            <Text dimColor>ctx </Text>
-            {/* One Text per run of cells, and the free part sized so the row is exactly the bar's width. */}
-            {parts.filter(p => p.cells > 0).map(p => <Text key={`seg-${p.name}`} color={p.color}>{'█'.repeat(p.cells)}</Text>)}
-            {drawn < usedCells && <Text color={CONTENT_COLORS[0]}>{'█'.repeat(usedCells - drawn)}</Text>}
-            <Text color={FREE}>{'░'.repeat(barWidth - usedCells)}</Text>
-            <Text color={fillColor(ctx.percent)} bold>{` ${ctx.percent}%`}</Text>
-            <Text dimColor>{` ${tokens(ctx.tokens)}/${tokens(ctx.window)}`}</Text>
+          <Box flexWrap="nowrap">
+            {/* Every cell is the same glyph, free ones in the free color: fonts that draw shades wider cannot push the row past its width. One Text, cut at the edge, never wrapped. */}
+            <Box flexShrink={1} overflow="hidden">
+              <Text wrap="truncate-end">
+                <Text dimColor>ctx </Text>
+                {parts.filter(p => p.cells > 0).map(p => <Text key={`seg-${p.name}`} color={p.color}>{'█'.repeat(p.cells)}</Text>)}
+                {drawn < usedCells ? <Text color={CONTENT_COLORS[0]}>{'█'.repeat(usedCells - drawn)}</Text> : ''}
+                <Text color={FREE}>{'█'.repeat(barWidth - usedCells)}</Text>
+              </Text>
+            </Box>
+            <Box flexShrink={0}>
+              <Text color={fillColor(ctx.percent)} bold>{` ${ctx.percent}%`}</Text>
+              <Text dimColor>{` ${tokens(ctx.tokens)}/${tokens(ctx.window)}`}</Text>
+            </Box>
           </Box>
           {detailed && parts.length > 0 && (
             <Text wrap="truncate-end">
@@ -384,7 +396,7 @@ export const register: Register = on => {
                 <Text key={`leg-${p.name}`}>
                   {i > 0 ? '  ' : ''}
                   <Text color={p.color}>■</Text>
-                  <Text dimColor>{` ${shortName(p.name)} ${tokens(p.tokens)}`}</Text>
+                  <Text dimColor>{` ${names[i]} ${tokens(p.tokens)}`}</Text>
                 </Text>
               ))}
             </Text>
