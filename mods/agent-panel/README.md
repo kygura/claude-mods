@@ -11,7 +11,7 @@ agents 1 running · 1 done                       d: less  x: clear done
 ✓ Geo data rebuild               sonnet 5.5           106k ctx   7k out   48s
 ```
 
-- **Context bar.** One bar for the main loop's window. The filled part (one color per category) is split by content (system prompt, tools, memory, skills, messages and the rest of the `/context` categories), sized to the live token figure; the rest is free space. Turns yellow at 80% (with one toast suggesting `/compact`) and red at 90%.
+- **Context bar.** One bar for the main loop's window. The filled part (one color per category) is split by content (system prompt, tools, memory, skills, messages and the rest of the `/context` categories), sized to the live token figure; the rest is free space. The percentage turns yellow at 80% (with one toast suggesting `/compact`) and red at 90%.
 - **Usage line.** Output tokens across all loops, the session cost estimate, and each plan limit the last response reported (`5h`, `7d`).
 - **Agents.** One row per subagent, nested under its parent: status, description, model and effort, context, output and elapsed time, in fixed columns cut to the band's width. Columns drop on narrow terminals (model under 64 columns, time under 52).
 - **Clearing.** A finished, failed or aborted agent keeps its row for 10 seconds, then leaves. `x` (with the band focused: `ctrl+x tab`, or click) clears every finished agent now. `d` hides the content legend and live tool names.
