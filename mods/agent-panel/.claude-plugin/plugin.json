@@ -1,0 +1,8 @@
+{
+  "name": "agent-panel",
+  "version": "0.1.0",
+  "description": "Context bar split by content with usage figures, plus every agent's model, context and output; finished agents clear themselves",
+  "author": { "name": "kygura" },
+  "license": "MIT",
+  "types": "./types/index.d.ts"
+}
