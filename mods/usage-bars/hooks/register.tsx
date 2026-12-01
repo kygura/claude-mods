@@ -149,13 +149,17 @@ export const register: Register = on => {
       )
     }
 
+    const resetText = resets.map(r => r && (fit?.isShort ? r : `resets in ${r}`))
+    // One fixed reset column, so a longer reset string never shortens its row's bar.
+    const resetWidth = Math.max(0, ...resetText.map(r => r.length))
+
     return (
       <Box flexDirection="column">
         {others}
         <Box flexDirection="column" borderStyle="round" borderColor="#4b5563" paddingX={1}>
           {u.limits.map((l, i) => {
             const pct = Math.min(100, Math.max(0, l.percent))
-            const reset = resets[i] && (fit?.isShort ? resets[i] : `resets in ${resets[i]}`)
+            const reset = resetText[i]
             const cells = fit && barCells(pct, fit.bar)
             return (
               <Box key={l.label} columnGap={1} alignItems="center">
@@ -174,7 +178,9 @@ export const register: Register = on => {
                   </Box>
                 )}
                 <Box width={4} flexShrink={0}><Text bold color={color(l)}>{`${Math.round(l.percent)}%`}</Text></Box>
-                <Text dimColor wrap="truncate-end">{reset}</Text>
+                {resetWidth > 0 ? (
+                  <Box width={resetWidth} flexShrink={0}><Text dimColor wrap="truncate-end">{reset}</Text></Box>
+                ) : null}
               </Box>
             )
           })}
