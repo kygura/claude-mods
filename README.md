@@ -4,6 +4,7 @@ Mods for [Claude Code](https://code.claude.com/docs/en/plugins/mods/overview), p
 
 | Mod | What it does |
 | --- | --- |
+| [agent-panel](mods/agent-panel) | One context bar split by content, with output, cost and plan limits, plus every agent's model, context and output. Finished agents clear after 10s, or at once with `x` |
 | [cheap-compact](mods/cheap-compact) | Runs conversation compaction on Haiku instead of the session's main model |
 | [model-keys](mods/model-keys) | Pick model and effort with `ctrl+alt+arrows` or a click, plus a context breakdown pane with compact and clear buttons |
 | [no-self-clone](mods/no-self-clone) | Stops the planner from spawning copies of itself: subagents, forks and workflow agents must run on a cheaper model |

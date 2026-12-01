@@ -5,6 +5,12 @@
   },
   "plugins": [
     {
+      "name": "agent-panel",
+      "source": "./mods/agent-panel",
+      "description": "Context bar split by content with usage figures, plus every agent's model, context and output; finished agents clear themselves",
+      "version": "0.1.0"
+    },
+    {
       "name": "cheap-compact",
       "source": "./mods/cheap-compact",
       "description": "Runs conversation compaction on Haiku instead of the session's main model",
