@@ -8,7 +8,7 @@
       "name": "agent-panel",
       "source": "./mods/agent-panel",
       "description": "Context bar split by content with usage figures, plus every agent's model, context and output; finished agents clear themselves",
-      "version": "0.1.0"
+      "version": "0.1.1"
     },
     {
       "name": "cheap-compact",
@@ -38,12 +38,6 @@
       "name": "strict-prose",
       "source": "./mods/strict-prose",
       "description": "Enforces plain house writing rules on every file, commit, post and copy reply: no em dashes, hype words, emoji or stock AI phrasing",
-      "version": "0.1.0"
-    },
-    {
-      "name": "subagent-model",
-      "source": "./mods/subagent-model",
-      "description": "Shows the model and effort level of the session and each running subagent, nested, below the prompt bar",
       "version": "0.1.0"
     },
     {

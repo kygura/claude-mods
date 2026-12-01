@@ -3,7 +3,7 @@
 A band above the prompt with one context bar and every running agent, plus an `/agent-panel` pane with full figures and task progress. It replaces the `context-bar` and `agent-deck` uploads.
 
 ```
-ctx ██████████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ 17% 167k/1.0M
+ctx ████████████████████████████████████████████████████████████ 17% 167k/1.0M
     ■ system 9k  ■ tools 12k  ■ messages 146k
     out 52k · ~$1.25 · 5h 34%
 agents 1 running · 1 done                       d: less  x: clear done

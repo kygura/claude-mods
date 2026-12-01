@@ -1,6 +1,6 @@
 import { expect, test } from 'claude-code/testing'
 
-import { LINGER_MS, ordered, prune, shortModel, splitBar } from '../hooks/register'
+import { LINGER_MS, legendNames, ordered, prune, shortModel, splitBar } from '../hooks/register'
 
 const row = (id: string, patch: object = {}) => ({
   id, label: id, type: 'general-purpose', status: 'running', steps: 0, toolCalls: 0,
@@ -25,6 +25,10 @@ test('finished agents linger, then go; clear drops them at once; running and mai
   expect(prune(rows, 1000 + LINGER_MS - 1)).toBe(rows)
   expect(Object.keys(prune(rows, 1000 + LINGER_MS))).toEqual(['main', 'b'])
   expect(Object.keys(prune(rows, 1001, true))).toEqual(['main', 'b'])
+})
+
+test('two categories that shorten alike keep their full names', () => {
+  expect(legendNames(['MCP tools', 'MCP instructions', 'Messages'])).toEqual(['mcp tools', 'mcp instructions', 'messages'])
 })
 
 test('nested agents follow their parent; main is left out of the agent list', () => {
@@ -60,7 +64,8 @@ for (const surface of ['terminal', 'desktop'] as const) {
     expect(await ui.find({ type: 'Text', text: ' 167k/1.0M' })).toBeTruthy()
     // Two content colors, then the free part: one bar, not a ctx line plus a mix line.
     expect(await ui.find({ type: 'Text', text: /^█+$/, props: { color: '#b4a7d6' } } as never)).toBeTruthy()
-    expect(await ui.find({ type: 'Text', text: /^░+$/ })).toBeTruthy()
+    expect(await ui.find({ type: 'Text', text: /^█+$/, props: { color: '#3f444e' } } as never)).toBeTruthy()
+    expect(await ui.find({ type: 'Text', text: /░/ })).toBeFalsy()
     expect(await ui.find({ type: 'Text', text: ' messages 150k' })).toBeTruthy()
     expect(await ui.find({ type: 'Text', text: /out 52k · ~\$1\.25 · 5h 34%/ })).toBeTruthy()
     expect(await ui.find({ type: 'Text', text: /mix/ })).toBeFalsy()
