@@ -1,5 +1,5 @@
 import { expect, test } from 'claude-code/testing'
-import { skip, unescape } from './sharpen'
+import { keep, skip, unescape } from './sharpen'
 
 test('skips short, escaped and shell prompts', () => {
   expect(skip('yes')).toBe(true)
@@ -12,4 +12,12 @@ test('skips short, escaped and shell prompts', () => {
 test('backslash bypass is stripped', () => {
   expect(unescape('\\keep this as typed')).toBe('keep this as typed')
   expect(unescape('normal prompt')).toBe('normal prompt')
+})
+
+test('clear prompts and typo-only rewrites are kept as typed', () => {
+  const msg = "I dislike how the rewrite mod rewrites ALL and ANY message I sent, dilluting and softening it's meaning"
+  expect(keep(msg, 'KEEP')).toBe(true)
+  expect(keep(msg, '')).toBe(true)
+  expect(keep(msg, "I dislike how the rewrite mod rewrites ALL and ANY message I sent, diluting and softening its meaning")).toBe(true)
+  expect(keep('fix that thing in auth', 'Fix the token refresh bug in src/auth/session.ts so expired sessions renew.')).toBe(false)
 })

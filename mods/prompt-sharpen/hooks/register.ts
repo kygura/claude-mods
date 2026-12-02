@@ -1,5 +1,5 @@
 import type { Register } from 'claude-code'
-import { SYSTEM, skip, unescape } from './sharpen'
+import { SYSTEM, keep, skip, unescape } from './sharpen'
 
 const KEY = 'enabled'
 const MODEL = 'haiku'
@@ -22,7 +22,7 @@ export const register: Register = on => {
 
     const r = await $.model.complete({ model: MODEL, system: SYSTEM, prompt: e.text, effort: 'low', timeoutMs: 10000 })
     const text = r.isAnswered ? r.text.trim() : ''
-    if (!text || text === e.text.trim()) return next(e)
+    if (keep(e.text, text)) return next(e)
 
     // The main model still sees the original wording, so a bad rewrite can't silently change intent.
     const original = `The user's message was auto-rewritten for explicitness. Their original wording:\n${e.text}`

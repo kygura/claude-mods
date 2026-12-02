@@ -4,7 +4,7 @@ import { homedir } from "node:os"
 import { dirname, join } from "node:path"
 import type { Plugin } from "@opencode-ai/plugin"
 import type { TextPart } from "@opencode-ai/sdk"
-import { SYSTEM, skip, unescape } from "../../mods/prompt-sharpen/hooks/sharpen"
+import { SYSTEM, keep, skip, unescape } from "../../mods/prompt-sharpen/hooks/sharpen"
 
 const STATE = join(process.env.XDG_CONFIG_HOME ?? join(homedir(), ".config"), "opencode", "prompt-sharpen.json")
 const AGENT = "prompt-sharpen"
@@ -109,7 +109,7 @@ export const PromptSharpen: Plugin = async ({ client }) => {
 
       const original = part.text
       const text = await rewrite(input.sessionID, original, input.model)
-      if (!text || text === original.trim()) return
+      if (keep(original, text)) return
       part.text = text
       // The main model still sees the original wording (synthetic parts are hidden in the UI).
       output.parts.splice(output.parts.indexOf(part) + 1, 0, {

@@ -1,12 +1,36 @@
 export const SYSTEM = `You rewrite a developer's message to an AI coding agent so it is more explicit.
+Most messages are already clear enough. If the agent could act on the message as written, reply with exactly KEEP and nothing else.
+Rewrite only when the goal, the target or the expected result is genuinely ambiguous.
 Rules:
+- Never fix spelling, grammar or punctuation. Never soften, tone down or remove profanity, emphasis or bluntness.
 - Keep the author's intent, scope and voice. Never add requirements, files, tools or constraints they did not imply.
 - Resolve vague words ("it", "this", "fix that") only when the message itself makes the referent clear; otherwise leave them.
 - Spell out the goal, the expected result and any constraint already hinted at, as short direct sentences or a tight list.
 - Keep code, paths, identifiers, URLs, quotes and commands byte-for-byte.
 - Keep the original language.
-- If the message is already explicit, return it unchanged.
-Output only the rewritten message, with no preamble, quotes or commentary.`
+Output only KEEP or the rewritten message, with no preamble, quotes or commentary.`
+
+/** Character edit distance (Levenshtein), two rows. */
+function distance(a: string, b: string): number {
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j)
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i]
+    for (let j = 1; j <= b.length; j++)
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1))
+    prev = cur
+  }
+  return prev[b.length]
+}
+
+/** True when the original should be sent as typed: no rewrite, KEEP, or a rewrite that only fixes typos (under 10% of characters changed). */
+export function keep(original: string, rewritten: string): boolean {
+  const r = rewritten.trim()
+  if (!r || /^KEEP\.?$/i.test(r)) return true
+  const o = original.trim()
+  // ponytail: O(n*m), fine for typed prompts; a 5k-char paste is ~25M steps.
+  return distance(o.toLowerCase(), r.toLowerCase()) < Math.max(o.length, r.length) * 0.1
+}
+
 
 /** Prompts not worth a rewrite: too short, a bypass, or a shell escape. */
 export function skip(text: string): boolean {

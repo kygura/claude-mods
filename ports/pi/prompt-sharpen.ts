@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent"
 import { getAgentDir } from "@earendil-works/pi-coding-agent"
-import { SYSTEM, skip, unescape } from "../../mods/prompt-sharpen/hooks/sharpen"
+import { SYSTEM, keep, skip, unescape } from "../../mods/prompt-sharpen/hooks/sharpen"
 
 const STATE = join(getAgentDir(), "prompt-sharpen.json")
 
@@ -56,7 +56,7 @@ export default function (pi: ExtensionAPI) {
     if (skip(event.text) || !enabled()) return { action: "transform", text: unescape(event.text) }
 
     const text = await rewrite(ctx, event.text)
-    if (!text || text === event.text.trim()) return { action: "continue" }
+    if (keep(event.text, text)) return { action: "continue" }
     pending = { text, original: event.text }
     return { action: "transform", text }
   })
