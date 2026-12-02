@@ -1,6 +1,6 @@
 # prompt-sharpen
 
-Rewrites each prompt you send so it is more explicit before Claude reads it. Haiku does the rewrite at low effort, so it is fast and cheap. The rewritten text replaces your message on screen. Claude also gets your original wording as hidden context, so a bad rewrite cannot quietly change what you meant.
+Adds a more explicit reading of each prompt as hidden context for Claude. Haiku does the rewrite at low effort, so it is fast and cheap. Your message is always sent exactly as typed; the rewrite is attached only as hidden context, marked as possibly wrong, so a bad rewrite cannot replace what you said.
 
 - `/sharpen` turns it on or off. The setting is kept across sessions.
 - Start a prompt with `\` to send it exactly as typed. The backslash is removed.

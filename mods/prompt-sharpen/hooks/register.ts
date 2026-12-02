@@ -1,5 +1,5 @@
 import type { Register } from 'claude-code'
-import { SYSTEM, keep, skip, unescape, wrap } from './sharpen'
+import { SYSTEM, keep, note, skip, unescape, wrap } from './sharpen'
 
 const KEY = 'enabled'
 const MODEL = 'haiku'
@@ -24,8 +24,6 @@ export const register: Register = on => {
     const text = r.isAnswered ? r.text.trim() : ''
     if (keep(e.text, text)) return next(e)
 
-    // The main model still sees the original wording, so a bad rewrite can't silently change intent.
-    const original = `The user's message was auto-rewritten for explicitness. Their original wording:\n${e.text}`
-    return next({ ...e, text, context: [...(e.context ?? []), original] })
+    return next({ ...e, context: [...(e.context ?? []), note(text)] })
   })
 }

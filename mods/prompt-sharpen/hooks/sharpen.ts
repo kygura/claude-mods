@@ -23,6 +23,10 @@ function distance(a: string, b: string): number {
   return prev[b.length]
 }
 
+/** Hidden context for the main model. The user's text is never replaced, so a bad rewrite costs nothing visible. */
+export const note = (rewrite: string) =>
+  `A smaller model's clarified reading of the user's message. It may be wrong; the user's own words take precedence:\n${rewrite}`
+
 /** The message as the rewriter sees it: tagged, so it reads as text to rewrite, not a request. */
 export const wrap = (text: string) => `<message>\n${text}\n</message>`
 
