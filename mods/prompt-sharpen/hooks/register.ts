@@ -1,5 +1,5 @@
 import type { Register } from 'claude-code'
-import { SYSTEM, keep, skip, unescape } from './sharpen'
+import { SYSTEM, keep, skip, unescape, wrap } from './sharpen'
 
 const KEY = 'enabled'
 const MODEL = 'haiku'
@@ -20,7 +20,7 @@ export const register: Register = on => {
     if (e.command || e.isMeta || e.origin.kind !== 'composer') return next(e)
     if (skip(e.text) || (await $.store.get(KEY)) === false) return next({ ...e, text: unescape(e.text) })
 
-    const r = await $.model.complete({ model: MODEL, system: SYSTEM, prompt: e.text, effort: 'low', timeoutMs: 10000 })
+    const r = await $.model.complete({ model: MODEL, system: SYSTEM, prompt: wrap(e.text), effort: 'low', timeoutMs: 10000 })
     const text = r.isAnswered ? r.text.trim() : ''
     if (keep(e.text, text)) return next(e)
 

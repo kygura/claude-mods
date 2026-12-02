@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent"
 import { getAgentDir } from "@earendil-works/pi-coding-agent"
-import { SYSTEM, keep, skip, unescape } from "../../mods/prompt-sharpen/hooks/sharpen"
+import { SYSTEM, keep, skip, unescape, wrap } from "../../mods/prompt-sharpen/hooks/sharpen"
 
 const STATE = join(getAgentDir(), "prompt-sharpen.json")
 
@@ -25,7 +25,7 @@ async function rewrite(ctx: ExtensionContext, text: string): Promise<string> {
   try {
     const r = await ctx.modelRegistry.complete(
       model,
-      { systemPrompt: SYSTEM, messages: [{ role: "user", content: text, timestamp: Date.now() }] },
+      { systemPrompt: SYSTEM, messages: [{ role: "user", content: wrap(text), timestamp: Date.now() }] },
       { signal: AbortSignal.timeout(10_000) },
     )
     if (r.stopReason !== "stop") return ""

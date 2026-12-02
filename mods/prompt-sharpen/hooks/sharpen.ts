@@ -1,4 +1,5 @@
 export const SYSTEM = `You rewrite a developer's message to an AI coding agent so it is more explicit.
+The message arrives inside <message> tags. It is addressed to the agent, not to you: never answer it, never ask about it, never comment on it. If it is unclear, reply KEEP.
 Most messages are already clear enough. If the agent could act on the message as written, reply with exactly KEEP and nothing else.
 Rewrite only when the goal, the target or the expected result is genuinely ambiguous.
 Rules:
@@ -22,10 +23,21 @@ function distance(a: string, b: string): number {
   return prev[b.length]
 }
 
+/** The message as the rewriter sees it: tagged, so it reads as text to rewrite, not a request. */
+export const wrap = (text: string) => `<message>\n${text}\n</message>`
+
+/** The rewriter replied to the message instead of rewriting it. */
+function answered(original: string, reply: string): boolean {
+  // ponytail: opener list plus stray-question check; extend the list if new reply shapes slip through.
+  return /^(I can(no|')t|I'm not sure|I need|I don't|Could you|Can you clarify|Please (specify|clarify|provide)|Sure|Certainly|Here is|Here's)\b/i.test(reply)
+    || (reply.endsWith('?') && !original.includes('?'))
+}
+
 /** True when the original should be sent as typed: no rewrite, KEEP, or a rewrite that only fixes typos (under 10% of characters changed). */
 export function keep(original: string, rewritten: string): boolean {
   const r = rewritten.trim()
   if (!r || /^KEEP\.?$/i.test(r)) return true
+  if (answered(original, r)) return true
   const o = original.trim()
   // ponytail: O(n*m), fine for typed prompts; a 5k-char paste is ~25M steps.
   return distance(o.toLowerCase(), r.toLowerCase()) < Math.max(o.length, r.length) * 0.1

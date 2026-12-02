@@ -21,3 +21,10 @@ test('clear prompts and typo-only rewrites are kept as typed', () => {
   expect(keep(msg, "I dislike how the rewrite mod rewrites ALL and ANY message I sent, diluting and softening its meaning")).toBe(true)
   expect(keep('fix that thing in auth', 'Fix the token refresh bug in src/auth/session.ts so expired sessions renew.')).toBe(false)
 })
+
+test('replies that answer the message are discarded', () => {
+  const msg = 'Install and push (publish to repo)'
+  expect(keep(msg, 'I can\'t tell from this message what "install and push" refers to. Please specify the repo.')).toBe(true)
+  expect(keep(msg, 'Which repository should I push to?')).toBe(true)
+  expect(keep('fix that thing in auth', 'Fix the token refresh bug in src/auth/session.ts so expired sessions renew.')).toBe(false)
+})

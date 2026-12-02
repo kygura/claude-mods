@@ -4,7 +4,7 @@ import { homedir } from "node:os"
 import { dirname, join } from "node:path"
 import type { Plugin } from "@opencode-ai/plugin"
 import type { TextPart } from "@opencode-ai/sdk"
-import { SYSTEM, keep, skip, unescape } from "../../mods/prompt-sharpen/hooks/sharpen"
+import { SYSTEM, keep, skip, unescape, wrap } from "../../mods/prompt-sharpen/hooks/sharpen"
 
 const STATE = join(process.env.XDG_CONFIG_HOME ?? join(homedir(), ".config"), "opencode", "prompt-sharpen.json")
 const AGENT = "prompt-sharpen"
@@ -40,7 +40,7 @@ export const PromptSharpen: Plugin = async ({ client }) => {
       rewriting.add(id)
       const r = await client.session.prompt({
         path: { id },
-        body: { agent: AGENT, model: small ?? model, tools: { "*": false }, parts: [{ type: "text", text }] },
+        body: { agent: AGENT, model: small ?? model, tools: { "*": false }, parts: [{ type: "text", text: wrap(text) }] },
         signal,
       })
       if (r.error || r.data?.info.error || r.data?.info.finish !== "stop") return ""
