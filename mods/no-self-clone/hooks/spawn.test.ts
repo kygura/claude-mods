@@ -37,3 +37,58 @@ test('a fork is refused', async ($, on) => {
   const r = await $.agent.spawn(spawn({ prompt: 'x', description: 'f', subagentType: 'fork', parentModel: 'claude-fable-5-2', fork: true }))
   expect(r.deny).toContain('fork')
 })
+
+const opus = (prompt: string) => spawn({ prompt, description: 'prove it', model: 'opus', parentModel: 'claude-opus-5-5', fork: false })
+const REASON = 'Prove the lemma.\nOpus reason: Sonnet failed this proof twice.'
+
+// Answers the dialog with `answer` (undefined: dismissed) and records what was asked and run.
+function engine(on: any, answer?: string) {
+  const got: { asked: string[]; ran?: string } = { asked: [] }
+  // `$.ui.ask` reaches the engine as this tool call.
+  on('tool.call', { tool: 'AskUserQuestion' }, (_: unknown, e: any) => {
+    const { question } = e.questions[0]
+    got.asked.push(question)
+    if (answer === undefined) throw new Error('dismissed')
+    return { result: { questions: e.questions, answers: { [question]: answer } } }
+  })
+  on('agent.spawn', (_: unknown, e: AgentSpawnInput) => {
+    got.ran = e.model
+    return { model: e.model ?? 'inherit', agentId: 'a1' }
+  })
+  return got
+}
+
+test('an accepted reason runs the worker on Opus', async ($, on) => {
+  const got = engine(on, 'Accept')
+  await $.agent.spawn(opus(REASON))
+  expect(got.asked.length).toBe(1)
+  expect(got.asked[0]).toContain('Sonnet failed this proof twice.')
+  expect(got.ran).toBe('opus')
+})
+
+test('a rejected reason runs the worker on Sonnet', async ($, on) => {
+  const got = engine(on, 'Reject, use a cheaper model')
+  await $.agent.spawn(opus(REASON))
+  expect(got.ran).toBe('sonnet')
+})
+
+test('a dismissed question counts as a no', async ($, on) => {
+  const got = engine(on)
+  await $.agent.spawn(opus(REASON))
+  expect(got.asked.length).toBe(1)
+  expect(got.ran).toBe('sonnet')
+})
+
+test('a typed answer goes back to the planner and starts nothing', async ($, on) => {
+  const got = engine(on, 'split it first')
+  const r = await $.agent.spawn(opus(REASON))
+  expect(r.deny).toContain('split it first')
+  expect(got.ran).toBeUndefined()
+})
+
+test('no reason means no question and no Opus', async ($, on) => {
+  const got = engine(on, 'Accept')
+  await $.agent.spawn(opus('Prove the lemma.'))
+  expect(got.asked.length).toBe(0)
+  expect(got.ran).toBe('sonnet')
+})

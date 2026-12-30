@@ -1,6 +1,8 @@
 import type { Register } from 'claude-code'
 import { RULE, decide, tierOf, workerFor } from './tiers'
 
+const ACCEPT = 'Accept'
+const REJECT = 'Reject, use a cheaper model'
 const SECTION = 'no-self-clone:rule'
 
 export const register: Register = (on, options) => {
@@ -27,7 +29,7 @@ export const register: Register = (on, options) => {
   // The gate: every subagent, teammate and workflow agent passes here.
   on('agent.spawn', async ($, e, next) => {
     const v = decide(
-      { parentModel: e.parentModel, model: e.model, fork: e.fork, resume: e.resume !== undefined, subagentType: e.subagentType },
+      { parentModel: e.parentModel, model: e.model, fork: e.fork, resume: e.resume !== undefined, subagentType: e.subagentType, prompt: e.prompt },
       mode,
       preferred,
     )
@@ -36,6 +38,19 @@ export const register: Register = (on, options) => {
       return { deny: v.reason }
     }
     const below = tierOf(e.parentModel)
+    if (v.kind === 'ask') {
+      // Dismissed, or nobody attached to answer: `ask` rejects, which counts as a no.
+      const answer = await $.ui
+        .ask(`Reason for an Opus worker ("${e.description}"): ${v.reason} Run it on Opus?`, { options: [ACCEPT, REJECT], header: 'Opus worker' })
+        .catch(() => REJECT)
+      if (answer !== ACCEPT && answer !== REJECT)
+        return { deny: `no-self-clone: the user did not accept an Opus worker and wrote: ${answer}` }
+      const model = answer === ACCEPT ? e.model : v.worker
+      const r = await next({ ...e, model })
+      // An accepted worker may stay on the planner's tier, so its ceiling is one higher.
+      if (r.agentId && below !== undefined) ceilings.set(r.agentId, { below: answer === ACCEPT ? below + 1 : below, model: model ?? r.model })
+      return r
+    }
     if (v.kind === 'allow') {
       const r = await next(e)
       if (r.agentId && below !== undefined && below > 1) ceilings.set(r.agentId, { below, model: r.model })

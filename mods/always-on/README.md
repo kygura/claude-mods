@@ -17,7 +17,7 @@ Say "stop ponytail", "stop caveman", "stop swarm" or "normal mode" to drop rules
 
 ## With no-self-clone
 
-no-self-clone moves a worker that is not below the planner's model to a cheaper one, and it wins over this mod. With both installed, a Fable session gets Opus workers and an Opus session gets Sonnet workers.
+no-self-clone wins over this mod's choice of worker model. With both installed, a Fable session gets Opus workers. An Opus session gets Sonnet workers, unless the planner gives a reason for an Opus worker and you accept it.
 
 ## Sources
 

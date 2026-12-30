@@ -24,6 +24,7 @@ export type Verdict =
   | { kind: 'allow' }
   | { kind: 'deny'; reason: string }
   | { kind: 'rewrite'; model: string; why: string }
+  | { kind: 'ask'; reason: string; worker: string }
 
 export type SpawnFacts = {
   parentModel: string
@@ -31,18 +32,25 @@ export type SpawnFacts = {
   fork: boolean
   resume: boolean
   subagentType: string
+  prompt?: string
 }
 
 export const RULE = `# Planner rule (no-self-clone)
 
-You are the planner. You do not delegate to copies of yourself. Every subagent, teammate and workflow agent you start runs on a model below yours (fable > opus > sonnet > haiku):
+You are the planner. You do not delegate to copies of yourself. Every subagent, teammate and workflow agent you start runs on a model below yours (fable > opus > sonnet > haiku), with one exception for Opus:
 
 - Pass an explicit \`model\` on every Agent call and every workflow \`agent()\` call: \`sonnet\` for implementation and review, \`haiku\` for search, reads and mechanical edits.
 - Never use the \`fork\` subagent type: a fork always runs on your model.
+- An Opus planner may ask for an Opus worker when Sonnet would not do the job. Pass \`model: "opus"\` and put one line in the worker's prompt: \`Opus reason: <why this task needs Opus>\`. The user reads the reason and accepts or rejects it. Rejected, or with no reason, the worker does not run on Opus. Do not ask again for a worker the user rejected.
 - Never omit \`model\`: an omitted model inherits yours.
 - Planning, synthesis and final judgment stay with you, in this loop. Workers execute.
 
 A hook enforces this. A spawn that breaks it is rewritten to a cheaper model or refused.`
+
+const OPUS = tierOf('opus')
+
+// The planner's case for an Opus worker: one line of the worker's prompt.
+export const opusReason = (prompt = '') => prompt.match(/^[ \t]*Opus reason:[ \t]*(\S.*)$/im)?.[1]?.trim()
 
 const deny = (reason: string): Verdict => ({ kind: 'deny', reason: `no-self-clone: ${reason}` })
 
@@ -61,6 +69,10 @@ export const decide = (f: SpawnFacts, mode: string, preferred: string): Verdict 
   // A model id this mod does not know is left alone.
   if (asked && child === undefined) return { kind: 'allow' }
   if (child !== undefined && child < parent) return { kind: 'allow' }
+
+  // An Opus planner asked for an Opus worker and said why: the user decides.
+  const reason = opusReason(f.prompt)
+  if (parent === OPUS && child === OPUS && reason) return { kind: 'ask', reason, worker }
 
   const why = asked
     ? `asked for ${asked}, which is not below the planner's ${f.parentModel}`
