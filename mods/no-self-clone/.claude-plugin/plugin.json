@@ -1,7 +1,7 @@
 {
   "name": "no-self-clone",
-  "version": "0.1.0",
-  "description": "Stops the planner from spawning copies of itself: subagents, forks and workflow agents must run on a cheaper model",
+  "version": "0.2.0",
+  "description": "Stops the planner from spawning copies of itself: subagents, forks and workflow agents must run on a cheaper model, unless you accept the reason for an Opus worker",
   "author": { "name": "kygura" },
   "license": "MIT",
   "userConfig": {

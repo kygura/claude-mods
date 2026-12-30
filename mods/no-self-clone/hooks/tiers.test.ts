@@ -42,3 +42,11 @@ test('a haiku planner, an unknown model and a resume are left alone', () => {
   expect(decide({ ...base, model: 'some-local-model' }, 'deny', 'sonnet').kind).toBe('allow')
   expect(decide({ ...base, resume: true }, 'deny', 'sonnet').kind).toBe('allow')
 })
+
+test('only Opus on Opus can be asked for', () => {
+  const prompt = 'Opus reason: hard proof'
+  expect(decide({ ...base, parentModel: 'claude-opus-5-5', model: 'opus', prompt }, 'rewrite', 'sonnet')).toEqual({ kind: 'ask', reason: 'hard proof', worker: 'sonnet' })
+  expect(decide({ ...base, model: 'fable', prompt }, 'rewrite', 'sonnet').kind).toBe('rewrite')
+  expect(decide({ ...base, parentModel: 'claude-opus-5-5', prompt }, 'rewrite', 'sonnet').kind).toBe('rewrite')
+  expect(decide({ ...base, parentModel: 'claude-opus-5-5', model: 'opus', fork: true, prompt }, 'rewrite', 'sonnet').kind).toBe('deny')
+})
