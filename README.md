@@ -60,9 +60,13 @@ irm https://raw.githubusercontent.com/kygura/claude-mods/main/install.ps1 | iex
 ./install.sh --windows model-keys    # just one
 ```
 
-From a Windows clone: `.\install.ps1` for every mod, `.\install.ps1 model-keys` for one.
+From a Windows clone: `.\install.ps1` for every mod, `.\install.ps1 model-keys` for one. One mod without a clone:
 
-With the Windows `claude` CLI on `PATH`, the script runs `claude plugin install`. Without it (Desktop only), it adds the marketplace and mods to `extraKnownMarketplaces` and `enabledPlugins` in `%USERPROFILE%\.claude\settings.json`, and Claude installs them on next start. Either way it merges keybindings into `%USERPROFILE%\.claude\keybindings.json` without overwriting your keys. Restart Claude Desktop afterwards.
+```powershell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/kygura/claude-mods/main/install.ps1))) always-on
+```
+
+With the Windows `claude` CLI on `PATH`, the script runs `claude plugin install`. Without it (Desktop only), it adds the marketplace and mods to `extraKnownMarketplaces` and `enabledPlugins` in `%USERPROFILE%\.claude\settings.json`, and Claude installs them on next start. It also makes Claude fetch the marketplace again on that start, so mods added since your last install are found. Either way it merges keybindings into `%USERPROFILE%\.claude\keybindings.json` without overwriting your keys. Restart Claude Desktop afterwards.
 
 ### pi and opencode
 
