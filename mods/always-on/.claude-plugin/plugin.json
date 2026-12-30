@@ -1,0 +1,7 @@
+{
+  "name": "always-on",
+  "version": "0.1.0",
+  "description": "Puts the ponytail, caveman and swarm rules in every session's system prompt and every subagent's brief, with no skill to load",
+  "author": { "name": "kygura" },
+  "license": "MIT AND Apache-2.0"
+}

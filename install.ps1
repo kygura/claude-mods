@@ -101,6 +101,14 @@ if (Get-Command claude -ErrorAction SilentlyContinue) {
   if (-not $s.PSObject.Properties['enabledPlugins']) { Set-Prop $s 'enabledPlugins' ([pscustomobject]@{}) }
   foreach ($mod in $Mods) { Set-Prop $s.enabledPlugins "$mod@$Market" $true }
   Write-UserJson $s $settingsPath
+  # Claude does not refresh a marketplace it already fetched, so a mod added since
+  # then would never load. Forget the fetched copy; Claude fetches it again on start.
+  $fetchedPath = Join-Path $ClaudeDir 'plugins\known_marketplaces.json'
+  $fetched = Read-UserJson $fetchedPath ([pscustomobject]@{})
+  if ($fetched.PSObject.Properties[$Market]) {
+    $fetched.PSObject.Properties.Remove($Market)
+    Write-UserJson $fetched $fetchedPath
+  }
   Write-Host "claude is not on PATH in Windows; enabled the mods in $settingsPath instead"
 }
 
